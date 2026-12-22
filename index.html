@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMART PARKING</title>
+<style>
+:root{--navy:#10233f;--blue:#246bfe;--cyan:#16b8c8;--bg:#f3f6fb;--ink:#17243a;--muted:#6c7890;--line:#e5eaf2;--green:#159b69;--red:#d84b5b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#10233f,#1b4b86);color:white;padding:22px max(20px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-weight:850;font-size:22px;letter-spacing:.5px}.brand span{color:#52d5e0}
+nav{display:flex;gap:8px;flex-wrap:wrap}button{border:0;border-radius:11px;padding:11px 16px;font-weight:700;cursor:pointer;font-size:14px}button:disabled{opacity:.5;cursor:not-allowed}
+nav button{background:#ffffff1c;color:white}nav button.active{background:white;color:#15345e}
+main{max-width:1100px;margin:28px auto;padding:0 18px 50px}.hero{background:linear-gradient(120deg,#e7f3ff,#e9fbfa);border:1px solid #dcecf7;border-radius:20px;padding:25px;margin-bottom:22px}.hero h1{margin:0 0 7px;font-size:clamp(25px,4vw,34px)}.hero p{margin:0;color:#52647e}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:21px;box-shadow:0 5px 20px #1c35550a}.card h2,.card h3{margin:0 0 15px}.wide{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:700;margin:13px 0 6px}input,select{width:100%;padding:12px 13px;border:1px solid #d7dfeb;border-radius:10px;font:inherit;background:white;color:var(--ink)}input:focus,select:focus{outline:3px solid #246bfe20;border-color:var(--blue)}
+.hint{font-size:12px;color:var(--muted);margin-top:5px}.primary{background:var(--blue);color:white}.secondary{background:#eaf1ff;color:#1c55c8}.success{background:#e5f7ef;color:#08784e}.danger{background:#fff0f1;color:#b93243}.dark{background:var(--navy);color:white}.full{width:100%;margin-top:16px}
+.notice{padding:12px 14px;border-radius:11px;background:#f0f6ff;color:#315783;font-size:13px;margin-top:12px}.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.stat{padding:17px;background:#f7f9fd;border:1px solid var(--line);border-radius:13px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:5px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:700;background:#fafbfd}.table-wrap{overflow-x:auto}
+.pill{display:inline-block;padding:4px 9px;border-radius:30px;font-size:12px;font-weight:700;background:#e8f7ef;color:#11764d}.pill.wait{background:#fff4df;color:#95600a}.pill.off{background:#edf0f5;color:#69758a}
+.check-item{display:flex;align-items:flex-start;gap:10px;margin:0;padding:12px;border:1px solid var(--line);border-radius:11px;font-weight:500;line-height:1.5;cursor:pointer}.check-item input{width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;accent-color:var(--green)}.check-item:has(input:checked){background:#f0faf5;border-color:#b9e6d1}
+.ticket{text-align:center;border:1px dashed #9aabc2;border-radius:15px;padding:20px;margin-top:15px}.ticket img{width:160px;height:160px;display:block;margin:12px auto}.ticket h3{margin-bottom:5px}.price{font-size:32px;font-weight:850;color:var(--blue)}
+.slotgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:7px}.slot{padding:9px 2px;text-align:center;border-radius:7px;font-size:11px;background:#e5f7ee;color:#13734c;font-weight:800}.slot.busy{background:#ffe9eb;color:#b33b49}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.stats{grid-template-columns:1fr 1fr}.slotgrid{grid-template-columns:repeat(5,1fr)}}
+@media print{
+  body *{visibility:hidden!important}
+  #ticketDetails .receipt-sheet, #ticketDetails .receipt-sheet *{visibility:visible!important}
+  #ticketDetails .receipt-sheet{position:absolute;left:0;top:0;width:100%;max-width:720px;margin:0 auto;border:0!important;box-shadow:none!important}
+  #ticketDetails .no-print{display:none!important}
+  body{background:white}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">SMART <span>PARKING</span></div>
+  <nav>
+    <button id="userTab" class="active" onclick="showPage('user')">หน้า User</button>
+    <button id="adminTab" onclick="showPage('admin')">หน้า Admin</button>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <h1>ระบบจอดรถอัจฉริยะ</h1>
+    <p>ลงทะเบียนรถ • รับบัตร QR Code • ตรวจสอบค่าจอด • ชำระเงินจำลอง</p>
+  </section>
+
+  <section id="userPage">
+    <div class="grid">
+      <div class="card">
+        <h2>🚗 ลงทะเบียนเข้าจอด</h2>
+        <form id="entryForm">
+          <label for="plate">ทะเบียนรถ</label>
+          <input id="plate" placeholder="เช่น กก 1234" maxlength="15" required>
+          <div class="hint">ไม่ต้องระบุจังหวัด</div>
+          <label for="vehicle">ประเภทรถ</label>
+          <select id="vehicle"><option>รถยนต์</option><option>รถจักรยานยนต์</option><option>รถกระบะ</option><option>อื่น ๆ</option></select>
+          <label for="phone">เบอร์โทรศัพท์</label>
+          <input id="phone" inputmode="tel" placeholder="กรอกเบอร์โทรศัพท์" maxlength="10" required>
+          <button class="primary full" type="submit">สร้างบัตรจอดรถ</button>
+        </form>
+        <div class="notice">ระบบคิดค่าจอดตัวอย่าง 20 บาท/ชั่วโมง (ปัดเศษขึ้นเป็นชั่วโมง) อัตราจริงปรับได้โดย Admin</div>
+      </div>
+      <div class="card">
+        <h2>🔎 ตรวจสอบบัตร / ชำระเงิน</h2>
+        <label for="ticketCode">รหัสบัตรจอดรถ</label>
+        <input id="ticketCode" placeholder="เช่น SP0001">
+        <button class="secondary full" onclick="lookupTicket()">ค้นหาบัตร</button>
+        <div id="ticketDetails"></div>
+      </div>
+      <div class="card wide">
+        <h2>🎫 บัตรจอดรถของคุณ</h2>
+        <div id="latestTicket" class="hint">เมื่อลงทะเบียนสำเร็จ บัตรจอดรถและ QR Code จะแสดงที่นี่</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="adminPage" class="hidden">
+    <div id="adminLogin" class="card" style="max-width:440px;margin:auto">
+      <h2>🔐 เข้าสู่ระบบ Admin</h2>
+      <label for="adminPass">รหัสผ่าน</label><input id="adminPass" type="password" placeholder="รหัสผ่าน Admin">
+      <button class="dark full" onclick="adminLogin()">เข้าสู่ระบบ</button>
+      <div class="hint">รหัสผ่านเริ่มต้น: 1234 (สำหรับสาธิต)</div>
+    </div>
+    <div id="adminPanel" class="hidden">
+      <div class="stats">
+        <div class="stat"><small>รถที่กำลังจอด</small><strong id="activeCount">0</strong></div>
+        <div class="stat"><small>รายได้จำลองสะสม</small><strong id="revenue">฿0</strong></div>
+        <div class="stat"><small>ช่องจอดว่าง</small><strong id="freeCount">50</strong></div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h2>⚙️ ตั้งค่าระบบ</h2>
+          <label for="gasUrl">Google Apps Script Web App URL</label>
+          <input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+          <button class="secondary full" onclick="saveGasUrl()">บันทึก URL และทดสอบการเชื่อมต่อ</button>
+          <div id="gasStatus" class="hint">ยังไม่ได้เชื่อมต่อ Google Sheets</div>
+          <label for="rate">ค่าจอด (บาท/ชั่วโมง)</label>
+          <input id="rate" type="number" min="1" value="20">
+          <button class="primary full" onclick="saveRate()">บันทึกอัตราค่าจอด</button>
+          <button class="danger full" onclick="adminLogout()">ออกจากระบบ Admin</button>
+          <div class="notice">รหัสผ่านสาธิต 1234 ควรเปลี่ยนก่อนนำไปใช้งานจริง โดยต้องเชื่อม Google Apps Script เพื่อใช้ฐานข้อมูลร่วมกันหลายเครื่อง</div>
+        </div>
+        <div class="card">
+          <h2>🅿️ สถานะช่องจอด (50 ช่อง)</h2>
+          <div id="slots" class="slotgrid"></div>
+          <div class="hint">สีเขียว = ว่าง · สีแดง = มีรถจอด</div>
+        </div>
+        <div class="card wide">
+          <h2>📋 รถที่กำลังจอด</h2>
+          <div class="table-wrap"><table><thead><tr><th>รหัสบัตร</th><th>ทะเบียน</th><th>ประเภท</th><th>เวลาเข้า</th><th>ช่อง</th><th>สถานะ</th></tr></thead><tbody id="activeRows"></tbody></table></div>
+        </div>
+        <div class="card wide">
+          <h2>🧾 ประวัติการชำระเงิน</h2>
+          <div class="table-wrap"><table><thead><tr><th>รหัสบัตร</th><th>ทะเบียน</th><th>เวลาออก</th><th>ชั่วโมง</th><th>ยอดชำระ</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>SMART PARKING DEMO · ระบบชำระเงินจำลองเท่านั้น ไม่มีการตัดเงินจริง</footer>
+<script>
+const KEY='smart_parking_demo_v3';
+let db=loadDB(),adminOn=false;
+function loadDB(){try{return JSON.parse(localStorage.getItem(KEY))||{cars:[],history:[],rate:20,next:1}}catch(e){return {cars:[],history:[],rate:20,next:1}}}
+function saveDB(){localStorage.setItem(KEY,JSON.stringify(db))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(n){return '฿'+Number(n||0).toLocaleString('th-TH')}
+function dateStr(d){return new Date(d).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'})}
+function parkingHours(entered,exited){return Math.max(1,Math.ceil((new Date(exited).getTime()-new Date(entered).getTime())/3600000))}
+function lateFine(entered,exited){const start=new Date(entered),end=new Date(exited);const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(start);const v=Object.fromEntries(parts.map(x=>[x.type,x.value]));let cutoff=Date.UTC(+v.year,+v.month-1,+v.day,2,0,0)-7*3600000;if(cutoff<=start.getTime())cutoff+=86400000;return end.getTime()>cutoff?2000:0}
+function gasUrl(){return (db.gasUrl||'').trim()}
+let gasCallbackId=0;function gasRequest(payload){return new Promise((resolve,reject)=>{if(!gasUrl()){resolve(null);return}const cb='__spcb'+(++gasCallbackId);const script=document.createElement('script');const timer=setTimeout(()=>{cleanup();reject(new Error('หมดเวลารอ Apps Script'))},12000);function cleanup(){clearTimeout(timer);delete window[cb];script.remove()}window[cb]=data=>{cleanup();resolve(data)};script.onerror=()=>{cleanup();reject(new Error('โหลด Apps Script ไม่สำเร็จ'))};const q=new URLSearchParams({callback:cb,action:payload.action||'ping'});if(payload.code)q.set('code',payload.code);if(payload.record)q.set('record',JSON.stringify(payload.record));script.src=gasUrl()+'?'+q.toString();document.head.appendChild(script)})}
+function saveGasUrl(){db.gasUrl=document.getElementById('gasUrl').value.trim();saveDB();testGas()}
+async function testGas(){const el=document.getElementById('gasStatus');if(!gasUrl()){el.textContent='ยังไม่ได้เชื่อมต่อ Google Sheets';return}el.textContent='กำลังทดสอบ...';try{const r=await gasRequest({action:'ping'});el.textContent=r.ok?'เชื่อมต่อ Apps Script สำเร็จ':'เชื่อมต่อไม่ได้: '+(r.error||'ตรวจสอบการ Deploy');}catch(e){el.textContent='เชื่อมต่อไม่สำเร็จ: '+e.message+' (ตรวจสอบ URL และการ Deploy)'}}
+async function syncToSheet(action,record){try{if(gasUrl())await gasRequest({action,record});}catch(e){console.warn('Google Sheets sync failed',e);}}
+function showPage(p){document.getElementById('userPage').classList.toggle('hidden',p!=='user');document.getElementById('adminPage').classList.toggle('hidden',p!=='admin');document.getElementById('userTab').classList.toggle('active',p==='user');document.getElementById('adminTab').classList.toggle('active',p==='admin');if(p==='admin')renderAdmin()}
+function customerLink(code){const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('ticket',code);return u.toString()}
+function makeQR(code){return 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(customerLink(code))}
+function ticketHTML(car){return `<div class="ticket"><h3>SMART PARKING</h3><div>บัตรจอดรถ</div><div class="price">${esc(car.code)}</div><img src="${makeQR(car.code)}" alt="QR Code"><b>ทะเบียน: ${esc(car.plate)}</b><div>ประเภทรถ: ${esc(car.vehicle)}</div><div>เวลาเข้า: ${dateStr(car.entered)}</div><div>ช่องจอด: ${car.slot}</div><div class="hint">สแกน QR เพื่อเปิดหน้าข้อมูลบัตรคันนี้บนเว็บไซต์</div><div class="hint" style="word-break:break-all">${esc(customerLink(car.code))}</div><button class="secondary no-print" onclick="window.print()">พิมพ์บัตร</button></div>`}
+function printReceipt(){
+ const receipt=document.querySelector('#ticketDetails .receipt-sheet');
+ if(!receipt){alert('ไม่พบข้อมูลใบเสร็จ กรุณาค้นหา/เปิดใบเสร็จอีกครั้ง');return;}
+ const printWindow=window.open('','_blank','width=820,height=900');
+ if(!printWindow){alert('เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาต Pop-ups สำหรับเว็บไซต์นี้');return;}
+ const copy=receipt.cloneNode(true);copy.querySelectorAll('.no-print').forEach(el=>el.remove());
+ printWindow.document.open();
+ printWindow.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ใบเสร็จ SMART PARKING</title><style>body{font-family:Arial,'Tahoma',sans-serif;color:#17243a;margin:0;padding:24px;background:#fff}.receipt-sheet{width:100%;max-width:620px;margin:0 auto;padding:24px;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;text-align:left}.receipt-sheet h2,.receipt-sheet h3{margin-top:0}.receipt-sheet .pill{display:inline-block;padding:4px 10px;border-radius:20px;background:#e8f7ef;color:#11764d}.receipt-sheet .price{font-size:24px;font-weight:bold;color:#246bfe}.receipt-sheet .hint{font-size:12px;color:#6c7890}@page{size:A4;margin:15mm}@media print{body{padding:0}.receipt-sheet{border:0}}</style></head><body>${copy.outerHTML}</body></html>`);
+ printWindow.document.close();
+ printWindow.onload=()=>{printWindow.focus();printWindow.print();};
+}
+function receiptHTML(r){return `<div class="ticket receipt-sheet" style="max-width:620px;margin:18px auto;padding:28px;text-align:left;border:1px solid #cbd5e1"><div style="text-align:center"><h2 style="margin:0">SMART PARKING</h2><div>ใบเสร็จรับเงิน / RECEIPT</div><div class="pill">ชำระเงินแล้ว</div></div><hr style="border:0;border-top:1px dashed #94a3b8;margin:18px 0"><div style="display:flex;justify-content:space-between;gap:12px"><span>เลขที่ใบเสร็จ</span><b>${esc(r.receiptNo||('RC-'+r.code))}</b></div><div style="display:flex;justify-content:space-between;gap:12px"><span>รหัสบัตรจอด</span><b>${esc(r.code)}</b></div><div style="display:flex;justify-content:space-between;gap:12px"><span>วันที่ชำระ</span><b>${dateStr(r.exited)}</b></div><hr style="border:0;border-top:1px dashed #94a3b8;margin:18px 0"><h3>รายละเอียดรถและการจอด</h3><div>ทะเบียนรถ: <b>${esc(r.plate)}</b></div><div>ประเภทรถ: <b>${esc(r.vehicle||'-')}</b></div><div>เบอร์โทรศัพท์: <b>${esc(r.phone||'-')}</b></div><div>ช่องจอด: <b>${esc(r.slot||'-')}</b></div><div>เวลาเข้า: <b>${dateStr(r.entered)}</b></div><div>เวลาออก: <b>${dateStr(r.exited)}</b></div><div>ระยะเวลาจอด: <b>${r.hours} ชั่วโมง</b></div><hr style="border:0;border-top:1px dashed #94a3b8;margin:18px 0"><div style="display:flex;justify-content:space-between"><span>ค่าจอด (${r.hours} ชม. × ${money(r.rate||db.rate)})</span><b>${money(Math.max(0,Number(r.amount||0)-Number(r.fine||0)))}</b></div>${r.fine?`<div style="display:flex;justify-content:space-between"><span>ค่าปรับกรณีจอดเกิน 02.00 น.</span><b>${money(r.fine)}</b></div>`:''}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:21px"><b>ยอดชำระสุทธิ</b><strong class="price">${money(r.amount)}</strong></div><p class="hint" style="text-align:center;margin-top:22px">ขอบคุณที่ใช้บริการ SMART PARKING<br>เอกสารนี้เป็นใบเสร็จจากระบบสาธิต การชำระเงินเป็นการจำลองเท่านั้น</p><div style="text-align:center"><button class="secondary no-print" onclick="printReceipt()">พิมพ์ใบเสร็จ</button></div></div>`}
+document.getElementById('entryForm').addEventListener('submit',e=>{
+ e.preventDefault();const plate=document.getElementById('plate').value.trim().toUpperCase(),phone=document.getElementById('phone').value.trim(),vehicle=document.getElementById('vehicle').value;
+ if(!plate||!phone){alert('กรุณากรอกข้อมูลให้ครบ');return}
+ if(db.cars.length>=50){alert('ช่องจอดเต็มแล้ว');return}
+ if(!/^[0-9+\-\s]{9,15}$/.test(phone)){alert('กรุณาตรวจสอบเบอร์โทรศัพท์');return}
+ const used=db.cars.map(c=>c.slot),slot=Array.from({length:50},(_,i)=>i+1).find(n=>!used.includes(n));
+ const car={code:'SP'+String(db.next++).padStart(4,'0'),plate,phone,vehicle,entered:new Date().toISOString(),slot,rate:db.rate};
+ db.cars.push(car);saveDB();syncToSheet('entry',car);syncToSheet('servo',{command:'open',slot:car.slot});document.getElementById('latestTicket').innerHTML=ticketHTML(car);document.getElementById('ticketCode').value=car.code;document.getElementById('entryForm').reset();alert('สร้างบัตรจอดรถเรียบร้อย');renderAdmin();
+});
+async function lookupTicket(){const code=document.getElementById('ticketCode').value.trim().toUpperCase(),el=document.getElementById('ticketDetails');let car=db.cars.find(c=>c.code===code);if(!car&&gasUrl()){el.innerHTML='<div class="notice">กำลังค้นหาข้อมูลจากฐานข้อมูลกลาง...</div>';try{const remote=await gasRequest({action:'lookup',code});if(remote&&remote.ok){if(remote.status==='paid'){el.innerHTML=receiptHTML(remote.record);return}car=remote.record;window.remoteCar=car;}}catch(e){console.warn(e)}}
+ if(!car){const paid=db.history.find(h=>h.code===code);el.innerHTML=paid?`<div class="notice">บัตรนี้ชำระเงินแล้ว ยอด ${money(paid.amount)} เมื่อ ${dateStr(paid.exited)}</div>${receiptHTML(paid)}`:'<div class="notice">ไม่พบรหัสบัตร กรุณาตรวจสอบอีกครั้ง</div>';return}
+ const now=new Date(),hours=parkingHours(car.entered,now),fine=lateFine(car.entered,now),amount=hours*(car.rate||db.rate)+fine;
+ el.innerHTML=`<div class="ticket"><h3>รายละเอียดการจอดรถ</h3><b>${esc(car.code)} · ${esc(car.plate)}</b><div>ประเภท: ${esc(car.vehicle)} | ช่องจอด: ${car.slot}</div><div>เวลาเข้า: ${dateStr(car.entered)}</div><div>เวลาที่จอด: ${hours} ชั่วโมง (คิดเป็นชั่วโมง)</div><div class="price">${money(amount)}</div><div class="hint">อัตรา ${money(car.rate||db.rate)} / ชั่วโมง${fine?` · ค่าปรับหลังเวลา 02.00 น. ${money(fine)}`:''}</div><button class="success full" onclick="pay('${car.code}')">ยืนยันชำระเงินจำลอง</button></div>`;
+}
+async function pay(code){const car=db.cars.find(c=>c.code===code)||window.remoteCar;if(!car)return;const exited=new Date(),hours=parkingHours(car.entered,exited),fine=lateFine(car.entered,exited),amount=hours*(car.rate||db.rate)+fine;
+ if(!confirm('ยืนยันชำระเงินจำลอง '+money(amount)+' ?\\nไม่มีการตัดเงินจริง'))return;
+ const record={receiptNo:'RC-'+car.code+'-'+Date.now().toString().slice(-6),code:car.code,plate:car.plate,phone:car.phone,vehicle:car.vehicle,slot:car.slot,entered:car.entered,exited:exited.toISOString(),hours,rate:car.rate||db.rate,fine,amount};db.history.unshift(record);db.cars=db.cars.filter(c=>c.code!==code);saveDB();syncToSheet('payment',record);syncToSheet('servo',{command:'close',slot:car.slot});window.remoteCar=null;
+ document.getElementById('ticketDetails').innerHTML=receiptHTML(record);
+ renderAdmin();
+}
+function adminLogin(){if(document.getElementById('adminPass').value==='1234'){adminOn=true;document.getElementById('adminLogin').classList.add('hidden');document.getElementById('adminPanel').classList.remove('hidden');renderAdmin()}else alert('รหัสผ่านไม่ถูกต้อง')}
+function adminLogout(){adminOn=false;document.getElementById('adminPass').value='';document.getElementById('adminLogin').classList.remove('hidden');document.getElementById('adminPanel').classList.add('hidden')}
+function saveRate(){const n=Number(document.getElementById('rate').value);if(!Number.isFinite(n)||n<1){alert('กรุณาใส่ราคาอย่างน้อย 1 บาท');return}db.rate=n;saveDB();alert('บันทึกอัตราค่าจอดแล้ว');renderAdmin()}
+function renderAdmin(){if(!adminOn)return;document.getElementById('activeCount').textContent=db.cars.length;document.getElementById('revenue').textContent=money(db.history.reduce((s,h)=>s+h.amount,0));document.getElementById('freeCount').textContent=50-db.cars.length;document.getElementById('rate').value=db.rate;document.getElementById('gasUrl').value=db.gasUrl||'';
+ const used=new Set(db.cars.map(c=>c.slot));document.getElementById('slots').innerHTML=Array.from({length:50},(_,i)=>`<div class="slot ${used.has(i+1)?'busy':''}">${String(i+1).padStart(2,'0')}</div>`).join('');
+ document.getElementById('activeRows').innerHTML=db.cars.length?db.cars.map(c=>`<tr><td>${esc(c.code)}</td><td>${esc(c.plate)}</td><td>${esc(c.vehicle)}</td><td>${dateStr(c.entered)}</td><td>${c.slot}</td><td><span class="pill wait">กำลังจอด</span></td></tr>`).join(''):'<tr><td colspan="6">ยังไม่มีรถเข้าจอด</td></tr>';
+ document.getElementById('historyRows').innerHTML=db.history.length?db.history.map(h=>`<tr><td>${esc(h.code)}</td><td>${esc(h.plate)}</td><td>${dateStr(h.exited)}</td><td>${h.hours}</td><td>${money(h.amount)}</td></tr>`).join(''):'<tr><td colspan="5">ยังไม่มีประวัติการชำระเงิน</td></tr>';
+}
+window.addEventListener('DOMContentLoaded',()=>{const code=new URLSearchParams(location.search).get('ticket');if(code){document.getElementById('ticketCode').value=code;lookupTicket();}});
+</script>
+</body></html>
